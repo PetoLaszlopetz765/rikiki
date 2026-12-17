@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createGame, parseSavedGame, ranking, schedule, score, validateRound } from './game.ts';
+
+test('az Excel szerinti pontozás és eltérés', () => {
+  assert.equal(score(0, 0), 10);
+  assert.equal(score(2, 2), 14);
+  assert.equal(score(1, 3), -4);
+  assert.equal(score(3, 1), -4);
+});
+
+test('az osztássorozat tartalmazza a kért 13-asokat és visszatér 1-ig', () => {
+  assert.equal(schedule(1).length, 25);
+  assert.equal(schedule(4).length, 28);
+  assert.deepEqual(schedule(4).slice(11, 17), [12, 13, 13, 13, 13, 12]);
+  assert.equal(schedule(1).at(-1), 1);
+});
+
+test('az ütések és vállalások egész, lehetséges értékek és az ütések összege helyes', () => {
+  assert.equal(validateRound(['0', '1'], ['0', '1'], 1), null);
+  for (const [bids, tricks] of [[['', '1'], ['0', '1']], [['0', '2'], ['0', '1']], [['0', '1'], ['-1', '2']], [['0', '1'], ['0', '0']], [['0', '1'], ['0.5', '0.5']]]) {
+    assert.notEqual(validateRound(bids, tricks, 1), null);
+  }
+});
+
+test('a rangsor pontszám szerint rendez, holtversenyben azonos helyezéssel', () => {
+  const result = ranking(['A', 'B', 'C'], [{ bids: [1, 0, 0], tricks: [1, 0, 0] }]);
+  assert.deepEqual(result.map(({ name, place, total }) => [name, place, total]), [
+    ['A', 1, 12], ['B', 2, 10], ['C', 2, 10],
+  ]);
+  assert.deepEqual(ranking(['A', 'B', 'C'], [{ bids: [0, 0, 1], tricks: [0, 0, 0] }]).map(x => x.place), [1, 1, 3]);
+});
+
+test('a mentés visszatölthető, a hibás vagy ellentmondásos mentés nem', () => {
+  const game = createGame(['A', 'B'], 1);
+  assert.deepEqual(parseSavedGame(JSON.stringify(game)), game);
+  const scored = { ...game, rounds: [{ bids: [0, 1], tricks: [0, 1] }], bids: ['0', '1'], tricks: ['0', '1'], reviewing: true };
+  assert.deepEqual(parseSavedGame(JSON.stringify(scored)), scored);
+  assert.throws(() => parseSavedGame(JSON.stringify({ ...scored, tricks: ['1', '1'] })));
+  assert.throws(() => parseSavedGame(JSON.stringify({ ...scored, rounds: [{ bids: [0, 1], tricks: [-1, 2] }] })));
+});
