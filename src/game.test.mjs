@@ -25,6 +25,8 @@ test('egyéni maximum és ismétlés alapján épül fel a teljes osztássorozat
 
 test('az ütések és vállalások egész, lehetséges értékek és az ütések összege helyes', () => {
   assert.equal(validateRound(['0', '1'], ['0', '1'], 1), null);
+  assert.equal(validateRound(['', '1'], ['0', '1'], 1), 'errInput');
+  assert.equal(validateRound(['0', '1'], ['0', '0'], 1), 'errSum');
   for (const [bids, tricks] of [[['', '1'], ['0', '1']], [['0', '2'], ['0', '1']], [['0', '1'], ['-1', '2']], [['0', '1'], ['0', '0']], [['0', '1'], ['0.5', '0.5']]]) {
     assert.notEqual(validateRound(bids, tricks, 1), null);
   }

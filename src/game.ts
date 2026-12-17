@@ -40,14 +40,14 @@ export function ranking(players: string[], rounds: Round[]) {
   }));
 }
 
-export function validateRound(bids: string[], tricks: string[], cards: number): string | null {
+export function validateRound(bids: string[], tricks: string[], cards: number): 'errInput' | 'errSum' | null {
   const valid = (value: string) => /^\d+$/.test(value) && Number.isSafeInteger(Number(value))
     && Number(value) <= cards;
   if (!bids.every(valid) || !tricks.every(valid)) {
-    return `Minden vállaláshoz és ütéshez adj meg egy egész számot 0 és ${cards} között.`;
+    return 'errInput';
   }
   if (tricks.reduce((sum, value) => sum + Number(value), 0) !== cards) {
-    return `Az ütések összege pontosan ${cards} legyen.`;
+    return 'errSum';
   }
   return null;
 }

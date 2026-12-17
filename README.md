@@ -2,7 +2,7 @@
 
 ## Projektkalauz
 
-- **Cél:** az Excelben lévő rikiki-pontozó könnyen használható, magyar nyelvű,
+- **Cél:** az Excelben lévő rikiki-pontozó könnyen használható, többnyelvű,
   mobilon és számítógépen is működő webes változata.
 - **Jelenlegi állapot:** az egy készüléken vezethető webes változat a
   felhasználó tájékoztatása szerint Vercelen fut.
@@ -58,16 +58,24 @@ A GitHub-repó a Vercelre telepített alkalmazás forrása.
 
 - Játékosok hozzáadása és névjavítás indulás előtt. Az azonos neveket
   a felület nem engedi.
-- Szabályválasztás induláskor: eredeti Excel (13 lapos maximum) vagy
+- Szabályválasztás induláskor: alapjáték (13 lapos maximum) vagy
   egyéni maximális lapszám (1–52); a legnagyobb osztás 1–4 alkalommal
   játszható. Az osztások automatikusan 1-től a maximumig, majd vissza
-  haladnak. Mindkét változat az Excel pontozását követi.
+  haladnak. Mindkét változat az alapjáték itt ismertetett pontozását követi.
 - Aktuális osztás, kezdő játékos, vállalások, ütések, részpontok és
   folyamatos rangsor. Holtversenynél azonos helyezés jár; utána az
   érintett helyek száma kimarad (például 1., 1., 3.).
+- A parti végén kupa és rövid ünneplő animáció emeli ki a győztest;
+  első helyen kialakult holtversenyben minden győztest megjelenít.
+  A csökkentett mozgás rendszerbeállítás kikapcsolja az animációt.
 - A fejlécben választható világos vagy sötét megjelenés; az alapértelmezett
   automatikus mód az eszköz aktuális beállítását követi. A választás a
   böngészőben tárolódik, és az új parti indítása nem törli.
+- A felület és a szabályleírás magyar, angol, kínai, hindi, spanyol,
+  francia, arab, bengáli, portugál, orosz, indonéz és német nyelven
+  olvasható. A nyelv automatikusan a böngésző beállítását követi
+  (egyébként angol), de kézzel is választható; az arab jobbról balra
+  jelenik meg. A nyelvi beállítás külön tárolódik, a partit nem törli.
 - A vállalás és az ütés egész szám, 0 és az osztott lapok száma között;
   az ütések összegének egyeznie kell az osztott lapok számával. Ez
   szigorúbb egyedi ellenőrzés, mint az Excelben.
@@ -79,6 +87,28 @@ A GitHub-repó a Vercelre telepített alkalmazás forrása.
   privát böngészés vagy eszközváltás esetén nem megbízható biztonsági
   mentés, és nem szinkronizál más játékosokkal. Sikertelen mentésről
   a felület figyelmeztet.
+
+### Telepítés és offline használat
+
+Az alkalmazás webalkalmazásként (PWA) telepíthető, nem külön APK vagy
+App Store-alkalmazás. Androidon a támogatott böngésző menüjében keresd a
+telepítés vagy a kezdőképernyőhöz adás lehetőségét. iPhone-on Safariban
+a Megosztás menü **Főképernyőhöz adás** lehetősége használható; a menü
+elnevezése és elérhetősége az eszköztől és böngészőtől függ. A telepítést
+valódi iOS-készüléken még ellenőrizni kell.
+
+Az első online megnyitás után várd meg az offline készenlétet jelző
+üzenetet; ezután a betöltött alkalmazás kapcsolat nélkül is használható.
+A böngésző később törölheti az offline gyorsítótárat vagy a helyi adatokat.
+A Safari és a főképernyőről indított iOS-alkalmazás tárhelye elkülönülhet:
+ne számíts arra, hogy a már megkezdett parti automatikusan átkerül közéjük.
+
+Új verzió esetén a felület felajánlja a frissítést. Az újratöltés miatt
+az el nem mentett, partiindítás előtti beállítások elvesznek; a sikeresen
+elmentett parti megmarad. Mentési hiba esetén a frissítés gomb le van
+tiltva, amíg a mentés nem rendeződik. A PWA és az offline mód HTTPS-en
+vagy localhoston működik; a Vite fejlesztői módja helyett a production
+builddel ellenőrizendő.
 
 ### Indítás és ellenőrzés
 
@@ -96,8 +126,9 @@ A Vite kiírja a helyi címet. A build kimenete `dist`; Vercelen a Vite
 keretrendszer, az `npm run build` parancs és a `dist` kimenet használható.
 
 Fő fájlok: `src/game.ts` – szabályok, rangsor és mentés ellenőrzése;
-`src/App.tsx` – felület és helyi mentés; `src/style.css` – megjelenés;
-`src/game.test.mjs` – logikai tesztek.
+`src/App.tsx` – felület, PWA és helyi mentés; `src/i18n.ts` – fordítások;
+`src/style.css` – megjelenés; `vite.config.js` – PWA-beállítás;
+`src/game.test.mjs` és `src/i18n.test.mjs` – tesztek.
 
 ### A megismert szabályváltozatok
 
