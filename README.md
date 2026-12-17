@@ -4,8 +4,8 @@
 
 - **Cél:** az Excelben lévő rikiki-pontozó könnyen használható, magyar nyelvű,
   mobilon és számítógépen is működő webes változata.
-- **Jelenlegi állapot:** elkészült az egy készüléken vezethető első
-  webes változat. A weboldal még nincs Vercelen közzétéve.
+- **Jelenlegi állapot:** az egy készüléken vezethető webes változat a
+  felhasználó tájékoztatása szerint Vercelen fut.
 - **GitHub:** [PetoLaszlopetz765/rikiki](https://github.com/PetoLaszlopetz765/rikiki)
 - **Keret:** a felhasználó nem szeretne adatbázis-kezelést; a Supabase
   ingyenes projektjeinek szünetelése miatt nem tekinti azt megbízható
@@ -54,14 +54,20 @@ figyelmeztet; automatikus folytatási lehetőség nem látható.
 
 React + TypeScript + Vite alapú, reszponzív, egy készüléken vezethető
 pontozó. Nem kell hozzá felhasználói fiók, adatbázis vagy saját szerver.
-Egyelőre csak helyben fut; nyilvánossá a GitHub és a Vercel összekötésével
-tehető.
+A GitHub-repó a Vercelre telepített alkalmazás forrása.
 
-- Játékosok hozzáadása és névjavítás indulás előtt, a 13-as osztások
-  számának kiválasztása. Az azonos neveket a felület nem engedi.
+- Játékosok hozzáadása és névjavítás indulás előtt. Az azonos neveket
+  a felület nem engedi.
+- Szabályválasztás induláskor: eredeti Excel (13 lapos maximum) vagy
+  egyéni maximális lapszám (1–52); a legnagyobb osztás 1–4 alkalommal
+  játszható. Az osztások automatikusan 1-től a maximumig, majd vissza
+  haladnak. Mindkét változat az Excel pontozását követi.
 - Aktuális osztás, kezdő játékos, vállalások, ütések, részpontok és
   folyamatos rangsor. Holtversenynél azonos helyezés jár; utána az
   érintett helyek száma kimarad (például 1., 1., 3.).
+- A fejlécben választható világos vagy sötét megjelenés; az alapértelmezett
+  automatikus mód az eszköz aktuális beállítását követi. A választás a
+  böngészőben tárolódik, és az új parti indítása nem törli.
 - A vállalás és az ütés egész szám, 0 és az osztott lapok száma között;
   az ütések összegének egyeznie kell az osztott lapok számával. Ez
   szigorúbb egyedi ellenőrzés, mint az Excelben.
@@ -88,7 +94,6 @@ npm test
 
 A Vite kiírja a helyi címet. A build kimenete `dist`; Vercelen a Vite
 keretrendszer, az `npm run build` parancs és a `dist` kimenet használható.
-A telepítés és közzététel nem történt meg automatikusan.
 
 Fő fájlok: `src/game.ts` – szabályok, rangsor és mentés ellenőrzése;
 `src/App.tsx` – felület és helyi mentés; `src/style.css` – megjelenés;
@@ -103,10 +108,11 @@ alapváltozatot, négy játékosnál kétszer 13 osztást és az Exceltől elté
 pontozást is ismertet. A
 [másik leírás](https://jatek-szabalyok.hu/rikiki-kartyajatek/) adus
 változatot és az Excel pontozásával egyező képletet mutat.
-Az alkalmazás az eredeti Excel pontozását és 1–13–1 sorozatát követi,
-nem próbálja eldönteni a pakli, az adu vagy a lejátszás háziszabályait.
-Négy játékosnál több esetén külön figyelmeztet a 13 lapos osztáshoz
-szükséges pakliméretre, de nem tiltja a játékot.
+Az alkalmazás az eredeti Excel pontozását követi, de a sorozat maximuma
+egyénileg beállítható. Nem próbálja eldönteni a pakli, az adu vagy a
+lejátszás háziszabályait. Ha a kiosztáshoz 52-nél több lap szükséges,
+figyelmeztet, de nem tiltja a játékot. A régi mentések automatikusan
+13 lapos maximumot kapnak.
 
 ### Több eszköz adatbázis nélkül
 
@@ -129,4 +135,3 @@ szükséges pakliméretre, de nem tiltja a játékot.
 - Korábbi osztások módosítása és `.xlsx` export.
 - Esetleges további háziszabályok, játékosszám és pakliméret szerinti
   osztássorozat.
-- A weboldal Verceles közzététele.

@@ -10,10 +10,17 @@ test('az Excel szerinti pontozás és eltérés', () => {
 });
 
 test('az osztássorozat tartalmazza a kért 13-asokat és visszatér 1-ig', () => {
-  assert.equal(schedule(1).length, 25);
-  assert.equal(schedule(4).length, 28);
-  assert.deepEqual(schedule(4).slice(11, 17), [12, 13, 13, 13, 13, 12]);
-  assert.equal(schedule(1).at(-1), 1);
+  assert.equal(schedule(13, 1).length, 25);
+  assert.equal(schedule(13, 4).length, 28);
+  assert.deepEqual(schedule(13, 4).slice(11, 17), [12, 13, 13, 13, 13, 12]);
+  assert.equal(schedule(13, 1).at(-1), 1);
+});
+
+test('egyéni maximum és ismétlés alapján épül fel a teljes osztássorozat', () => {
+  assert.deepEqual(schedule(3, 2), [1, 2, 3, 3, 2, 1]);
+  assert.deepEqual(schedule(1, 1), [1]);
+  assert.deepEqual(schedule(1, 4), [1, 1, 1, 1]);
+  assert.equal(schedule(52, 4).length, 106);
 });
 
 test('az ütések és vállalások egész, lehetséges értékek és az ütések összege helyes', () => {
@@ -32,10 +39,25 @@ test('a rangsor pontszám szerint rendez, holtversenyben azonos helyezéssel', (
 });
 
 test('a mentés visszatölthető, a hibás vagy ellentmondásos mentés nem', () => {
-  const game = createGame(['A', 'B'], 1);
+  const game = createGame(['A', 'B'], 3, 2);
   assert.deepEqual(parseSavedGame(JSON.stringify(game)), game);
   const scored = { ...game, rounds: [{ bids: [0, 1], tricks: [0, 1] }], bids: ['0', '1'], tricks: ['0', '1'], reviewing: true };
   assert.deepEqual(parseSavedGame(JSON.stringify(scored)), scored);
   assert.throws(() => parseSavedGame(JSON.stringify({ ...scored, tricks: ['1', '1'] })));
   assert.throws(() => parseSavedGame(JSON.stringify({ ...scored, rounds: [{ bids: [0, 1], tricks: [-1, 2] }] })));
+  assert.throws(() => parseSavedGame(JSON.stringify({ ...game, maxCards: 0 })));
+  assert.throws(() => parseSavedGame(JSON.stringify({ ...game, maxCards: 53 })));
+  assert.throws(() => parseSavedGame(JSON.stringify({ ...game, peakRounds: 5 })));
+});
+
+test('a régi Excel-alapú mentés megőrzi az állapotot és 13 lapos maximumra vált', () => {
+  const legacy = {
+    version: 1, players: ['A', 'B'], repeat13: 3,
+    rounds: [{ bids: [1, 0], tricks: [1, 0] }],
+    bids: ['1', '0'], tricks: ['1', '0'], reviewing: true,
+  };
+  assert.deepEqual(parseSavedGame(JSON.stringify(legacy)), {
+    version: 2, players: legacy.players, maxCards: 13, peakRounds: 3,
+    rounds: legacy.rounds, bids: legacy.bids, tricks: legacy.tricks, reviewing: true,
+  });
 });

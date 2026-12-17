@@ -4,20 +4,21 @@ export type Round = {
 };
 
 export type Game = {
-  version: 1;
+  version: 2;
   players: string[];
-  repeat13: number;
+  maxCards: number;
+  peakRounds: number;
   rounds: Round[];
   bids: string[];
   tricks: string[];
   reviewing: boolean;
 };
 
-export function schedule(repeat13: number): number[] {
+export function schedule(maxCards: number, peakRounds: number): number[] {
   return [
-    ...Array.from({ length: 12 }, (_, i) => i + 1),
-    ...Array<number>(repeat13).fill(13),
-    ...Array.from({ length: 12 }, (_, i) => 12 - i),
+    ...Array.from({ length: maxCards - 1 }, (_, i) => i + 1),
+    ...Array<number>(peakRounds).fill(maxCards),
+    ...Array.from({ length: maxCards - 1 }, (_, i) => maxCards - i - 1),
   ];
 }
 
@@ -51,11 +52,12 @@ export function validateRound(bids: string[], tricks: string[], cards: number): 
   return null;
 }
 
-export function createGame(players: string[], repeat13: number): Game {
+export function createGame(players: string[], maxCards: number, peakRounds: number): Game {
   return {
-    version: 1,
+    version: 2,
     players,
-    repeat13,
+    maxCards,
+    peakRounds,
     rounds: [],
     bids: players.map(() => ''),
     tricks: players.map(() => ''),
@@ -67,9 +69,13 @@ export function parseSavedGame(raw: string): Game {
   const value: unknown = JSON.parse(raw);
   if (typeof value !== 'object' || value === null) throw new Error('Érvénytelen mentés.');
   const item = value as Record<string, unknown>;
-  if (item.version !== 1 || !Array.isArray(item.players) || item.players.length < 1 ||
+  const maxCards = item.version === 1 ? 13 : item.maxCards;
+  const peakRounds = item.version === 1 ? item.repeat13 : item.peakRounds;
+  if ((item.version !== 1 && item.version !== 2) ||
+      !Array.isArray(item.players) || item.players.length < 1 ||
       !item.players.every((name: unknown) => typeof name === 'string' && name.trim().length > 0) ||
-      !Number.isInteger(item.repeat13) || Number(item.repeat13) < 1 || Number(item.repeat13) > 4 ||
+      !Number.isInteger(maxCards) || Number(maxCards) < 1 || Number(maxCards) > 52 ||
+      !Number.isInteger(peakRounds) || Number(peakRounds) < 1 || Number(peakRounds) > 4 ||
       !Array.isArray(item.rounds) || !Array.isArray(item.bids) || !Array.isArray(item.tricks) ||
       typeof item.reviewing !== 'boolean') {
     throw new Error('Érvénytelen mentés.');
@@ -77,7 +83,7 @@ export function parseSavedGame(raw: string): Game {
   const players: string[] = item.players;
   const bids: unknown[] = item.bids;
   const tricks: unknown[] = item.tricks;
-  const cards = schedule(Number(item.repeat13));
+  const cards = schedule(Number(maxCards), Number(peakRounds));
   const validDraft = (values: unknown[]) => values.length === players.length &&
     values.every((entry) => typeof entry === 'string');
   if (!validDraft(item.bids) || !validDraft(item.tricks) || item.rounds.length > cards.length ||
@@ -103,7 +109,7 @@ export function parseSavedGame(raw: string): Game {
     }
   }
   return {
-    version: 1, players, repeat13: Number(item.repeat13), rounds,
+    version: 2, players, maxCards: Number(maxCards), peakRounds: Number(peakRounds), rounds,
     bids: item.bids, tricks: item.tricks, reviewing: item.reviewing,
   };
 }

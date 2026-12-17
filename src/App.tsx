@@ -1,9 +1,26 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { createGame, parseSavedGame, ranking, schedule, score, validateRound } from './game';
 import type { Game } from './game';
 import './style.css';
 
 const STORAGE_KEY = 'rikiki-game-v1';
+const THEME_KEY = 'rikiki-theme';
+type Theme = 'system' | 'light' | 'dark';
+
+function isTheme(value: string): value is Theme {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+
+function loadTheme(): { theme: Theme; error: string | null } {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === null) return { theme: 'system', error: null };
+    if (isTheme(saved)) return { theme: saved, error: null };
+    return { theme: 'system', error: 'A mentett megjelenési beállítás érvénytelen. Válassz új megjelenést.' };
+  } catch {
+    return { theme: 'system', error: 'A megjelenési beállítás nem olvasható a böngésző tárhelyéről.' };
+  }
+}
 
 function loadGame(): { game: Game | null; error: string | null; blocked: boolean } {
   try {
@@ -20,12 +37,43 @@ function loadGame(): { game: Game | null; error: string | null; blocked: boolean
 
 function App() {
   const [loaded] = useState(loadGame);
+  const [loadedTheme] = useState(loadTheme);
+  const [theme, setTheme] = useState<Theme>(loadedTheme.theme);
+  const [themeError, setThemeError] = useState<string | null>(loadedTheme.error);
   const [game, setGame] = useState<Game | null>(loaded.game);
   const [storageError, setStorageError] = useState<string | null>(loaded.error);
   const [blocked, setBlocked] = useState(loaded.blocked);
   const [players, setPlayers] = useState(['', '', '']);
-  const [repeat13, setRepeat13] = useState(1);
+  const [ruleset, setRuleset] = useState<'excel' | 'custom'>('excel');
+  const [maxCardsInput, setMaxCardsInput] = useState('13');
+  const [peakRounds, setPeakRounds] = useState(1);
   const [error, setError] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    const preference = window.matchMedia('(prefers-color-scheme: dark)');
+    function applyTheme() {
+      document.documentElement.dataset.theme = theme === 'system'
+        ? (preference.matches ? 'dark' : 'light')
+        : theme;
+    }
+    applyTheme();
+    preference.addEventListener('change', applyTheme);
+    return () => preference.removeEventListener('change', applyTheme);
+  }, [theme]);
+
+  function changeTheme(value: string) {
+    if (!isTheme(value)) {
+      setThemeError('Érvénytelen megjelenési beállítás.');
+      return;
+    }
+    setTheme(value);
+    try {
+      localStorage.setItem(THEME_KEY, value);
+      setThemeError(null);
+    } catch {
+      setThemeError('A megjelenési beállítást nem sikerült menteni; frissítés után elveszhet.');
+    }
+  }
 
   function saveGame(next: Game) {
     setGame(next);
@@ -60,7 +108,13 @@ function App() {
       setError('A játékosok könnyebb megkülönböztetéséhez adj különböző neveket.');
       return;
     }
-    saveGame(createGame(names, repeat13));
+    const maxCards = ruleset === 'excel' ? 13 : Number(maxCardsInput);
+    if ((ruleset === 'custom' && !/^\d+$/.test(maxCardsInput)) ||
+        !Number.isInteger(maxCards) || maxCards < 1 || maxCards > 52) {
+      setError('A maximális lapszám 1 és 52 közötti egész szám legyen.');
+      return;
+    }
+    saveGame(createGame(names, maxCards, peakRounds));
     setError(null);
   }
 
@@ -75,7 +129,7 @@ function App() {
   function calculate(event: React.FormEvent) {
     event.preventDefault();
     if (!game || game.reviewing) return;
-    const cards = schedule(game.repeat13)[game.rounds.length];
+    const cards = schedule(game.maxCards, game.peakRounds)[game.rounds.length];
     const problem = validateRound(game.bids, game.tricks, cards);
     if (problem) {
       setError(problem);
@@ -107,7 +161,7 @@ function App() {
       return `"${text.replaceAll('"', '""')}"`;
     };
     const rows: (string | number)[][] = [['Osztás', 'Lapok', 'Játékos', 'Vállalás', 'Ütés', 'Pont']];
-    const cards = schedule(game.repeat13);
+    const cards = schedule(game.maxCards, game.peakRounds);
     game.rounds.forEach((round, roundIndex) => game.players.forEach((name, i) => {
       rows.push([roundIndex + 1, cards[roundIndex], name, round.bids[i], round.tricks[i], score(round.bids[i], round.tricks[i])]);
     }));
@@ -120,7 +174,10 @@ function App() {
     URL.revokeObjectURL(url);
   }
 
-  const cards = game ? schedule(game.repeat13) : [];
+  const cards = game ? schedule(game.maxCards, game.peakRounds) : [];
+  const setupMaxCards = ruleset === 'excel' ? 13 : Number(maxCardsInput);
+  const validSetupMax = (ruleset === 'excel' || /^\d+$/.test(maxCardsInput)) &&
+    Number.isInteger(setupMaxCards) && setupMaxCards >= 1 && setupMaxCards <= 52;
   const roundIndex = game ? game.rounds.length - (game.reviewing ? 1 : 0) : 0;
   const finished = Boolean(game && game.reviewing && game.rounds.length === cards.length);
   const leaders = game ? ranking(game.players, game.rounds) : [];
@@ -131,6 +188,14 @@ function App() {
       <header className="topbar">
         <a className="brand" href="./" aria-label="Rikiki kezdőlap"><span className="brand-icon">♠</span><span>ri<span className="brand-accent">ki</span>ki<span className="brand-dot">.</span></span></a>
         <span className="top-note"><span className="status-dot" /> A PARTI PONTOZÓJA</span>
+        <div className="theme-switch">
+          <label htmlFor="theme">Megjelenés</label>
+          <select id="theme" value={theme} onChange={(event) => changeTheme(event.target.value)}>
+            <option value="system">Automatikus</option>
+            <option value="light">Világos</option>
+            <option value="dark">Sötét</option>
+          </select>
+        </div>
       </header>
       <main>
         <section className="intro">
@@ -142,6 +207,7 @@ function App() {
           <div className="card-art" aria-hidden="true"><div className="playing-card back-card"><span>♣</span></div><div className="playing-card front-card"><small>A</small><span>♥</span><small>A</small></div><div className="art-sparkle">✳</div></div>
         </section>
 
+        {themeError && <div className="notice warning" role="alert">{themeError}</div>}
         {storageError && <div className="notice warning" role="alert">{storageError}{blocked && <button className="text-button" type="button" onClick={() => { if (window.confirm('Biztosan törlöd a nem olvasható mentést?')) clearSavedGame(); }}>Mentés törlése</button>}</div>}
 
         {blocked ? null : !game ? (
@@ -155,8 +221,10 @@ function App() {
                 </div>
                 <button className="add-player" type="button" onClick={() => setPlayers([...players, ''])}><span>＋</span> Játékos hozzáadása</button>
                 <div className="setup-divider" />
-                <div className="setting-row"><div><label htmlFor="repeat13">13 LAPOS OSZTÁSOK</label><p>Ennyiszer játsszatok a csúcson.</p></div><select id="repeat13" value={repeat13} onChange={(event) => setRepeat13(Number(event.target.value))}>{[1, 2, 3, 4].map((n) => <option value={n} key={n}>{n} alkalom</option>)}</select></div>
-                {players.length > 4 && <p className="small-warning">13 lap kiosztásához {players.length} játékosnál {players.length * 13} lap szükséges. Egyeztessetek a pakliról.</p>}
+                <div className="setting-row"><div><label htmlFor="ruleset">SZABÁLYVÁLTOZAT</label><p>Mindkét változat az Excel pontozását követi.</p></div><select id="ruleset" value={ruleset} onChange={(event) => { setRuleset(event.target.value === 'custom' ? 'custom' : 'excel'); setError(null); }}><option value="excel">Eredeti Excel</option><option value="custom">Egyéni lapszám</option></select></div>
+                {ruleset === 'custom' && <div className="setting-row setting-spaced"><div><label htmlFor="maxCards">MAXIMÁLIS LAPSZÁM</label><p>Az osztások 1-től idáig, majd visszafelé haladnak.</p></div><input className="setting-input" id="maxCards" type="text" inputMode="numeric" value={maxCardsInput} onChange={(event) => { setMaxCardsInput(event.target.value); setError(null); }} /></div>}
+                <div className="setting-row setting-spaced"><div><label htmlFor="peakRounds">LEGNAGYOBB OSZTÁS</label><p>Ennyiszer játsszatok a maximális lapszámmal.</p></div><select id="peakRounds" value={peakRounds} onChange={(event) => setPeakRounds(Number(event.target.value))}>{[1, 2, 3, 4].map((n) => <option value={n} key={n}>{n} alkalom</option>)}</select></div>
+                {validSetupMax && players.length * setupMaxCards > 52 && <p className="small-warning">{setupMaxCards} lap kiosztásához {players.length} játékosnál {players.length * setupMaxCards} lap szükséges, ami több egy 52 lapos paklinál. Egyeztessetek a pakliról.</p>}
                 {error && <div className="notice error" role="alert">{error}</div>}
                 <button className="primary-button wide" type="submit">Indulhat a játék <span>→</span></button>
               </form>
@@ -207,7 +275,7 @@ function App() {
 }
 
 function Rules() {
-  return <details className="rules-card"><summary><span className="rules-icon">?</span><span><strong>Hogy is van ez?</strong><small>A szabályok röviden</small></span><b>＋</b></summary><div className="rules-content"><p>Vállaljatok ütésszámot, majd játsszátok le az osztást. A cél a vállalás pontos teljesítése.</p><p>Az egyik változatban a hívott színt kell követni, ha van belőle lapod, de felülütni nem kötelező. A következő ütést az előző nyertese kezdi.</p><p><strong>Pontosan:</strong> 10 pont + ütésenként 2 pont. <strong>Eltérésnél:</strong> eltérésenként −2 pont.</p><p>Az osztások 1-től 13 lapig nőnek, majd visszacsökkennek. Az adu és a pontozás társaságonként eltérhet; ez a pontozó az eredeti Excel szabályát használja.</p><a href="https://www.kartya-jatek.hu/rikiki/" target="_blank" rel="noreferrer">Egy lehetséges szabályváltozat ↗</a></div></details>;
+  return <details className="rules-card"><summary><span className="rules-icon">?</span><span><strong>Hogy is van ez?</strong><small>A szabályok röviden</small></span><b>＋</b></summary><div className="rules-content"><p>Vállaljatok ütésszámot, majd játsszátok le az osztást. A cél a vállalás pontos teljesítése.</p><p>Az egyik változatban a hívott színt kell követni, ha van belőle lapod, de felülütni nem kötelező. A következő ütést az előző nyertese kezdi.</p><p><strong>Pontosan:</strong> 10 pont + ütésenként 2 pont. <strong>Eltérésnél:</strong> eltérésenként −2 pont.</p><p>Az osztások 1 laptól a választott maximumig nőnek, majd visszacsökkennek. Az adu és a pontozás társaságonként eltérhet; ez a pontozó az eredeti Excel pontozását használja.</p><a href="https://www.kartya-jatek.hu/rikiki/" target="_blank" rel="noreferrer">Egy lehetséges szabályváltozat ↗</a></div></details>;
 }
 
 export default App;
