@@ -13,6 +13,21 @@ type Theme = 'system' | 'light' | 'dark';
 type LanguageChoice = Language | 'system';
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
 
+const mobilePrivacyLabels: Record<Language, string> = {
+  hu: 'Mobilalkalmazás adatvédelmi tájékoztatója',
+  en: 'Mobile app privacy policy',
+  zh: '移动应用隐私政策',
+  hi: 'मोबाइल ऐप की गोपनीयता नीति',
+  es: 'Privacidad de la aplicación móvil',
+  fr: 'Confidentialité de l’application mobile',
+  ar: 'خصوصية تطبيق الجوال',
+  bn: 'মোবাইল অ্যাপের গোপনীয়তা নীতি',
+  pt: 'Privacidade do aplicativo móvel',
+  ru: 'Конфиденциальность мобильного приложения',
+  id: 'Privasi aplikasi seluler',
+  de: 'Datenschutz der Mobilapp',
+};
+
 function isTheme(value: string): value is Theme {
   return value === 'system' || value === 'light' || value === 'dark';
 }
@@ -429,7 +444,7 @@ function App() {
           </div>
         )}
       </main>
-      <footer><span><b>rikiki<span>.</span></b> &nbsp; {t('footerLine')}</span><span>{t('footerTag')}</span></footer>
+      <footer><span><b>rikiki<span>.</span></b> &nbsp; {t('footerLine')}</span><span>{t('footerTag')}</span><a href={`${import.meta.env.BASE_URL}privacy-policy.html#${language}`}>{mobilePrivacyLabels[language]}</a></footer>
     </div>
   );
 }

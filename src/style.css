@@ -184,6 +184,7 @@ select { padding: 10px 30px 10px 12px; border: 1px solid #e3e9e1; border-radius:
 footer { border-top: 1px solid #e7eadf; padding: 25px 8.5% 30px; display: flex; justify-content: space-between; gap: 20px; color: #a9b5a8; font-size: 10px; letter-spacing: .6px; }
 footer b { color: #426d53; font-size: 16px; letter-spacing: -1px; }
 footer b span { color: #c89467; }
+footer a { color: #46795b; }
 
 :root[data-theme='dark'] { color-scheme: dark; color: #e1ece1; background: #101b17; }
 :root[data-theme='dark'] .topbar,
@@ -279,6 +280,7 @@ footer b span { color: #c89467; }
 :root[data-theme='dark'] .small-warning { background: #4b3b20; color: #fbe0ad; }
 :root[data-theme='dark'] .notice.warning .text-button { color: #fbe0ad; }
 :root[data-theme='dark'] .pwa-notice { background: #293f31; color: #d2e6d3; }
+:root[data-theme='dark'] footer a { color: #b8d7bf; }
 :root[data-theme='dark'] .install-card { background: #293f31; border-color: #48604f; color: #d2e6d3; }
 :root[data-theme='dark'] .entry-stage { color: #d2e6d3; }
 
@@ -301,8 +303,8 @@ footer b span { color: #c89467; }
   .score-player { gap: 6px; }
   .avatar { width: 28px; height: 28px; }
   .leaderboard { padding: 23px 20px; }
-  footer { padding: 23px 20px; }
-  footer > span:last-child { display: none; }
+  footer { padding: 23px 20px; flex-wrap: wrap; }
+  footer > span:nth-child(2) { display: none; }
 }
 @media (max-width: 500px) {
   .topbar { flex-wrap: wrap; }

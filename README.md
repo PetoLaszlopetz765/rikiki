@@ -84,6 +84,12 @@ A GitHub-repó a Vercelre telepített alkalmazás forrása.
   olvasható. A nyelv automatikusan a böngésző beállítását követi
   (egyébként angol), de kézzel is választható; az arab jobbról balra
   jelenik meg. A nyelvi beállítás külön tárolódik, a partit nem törli.
+- A lábléc a külön fejlesztett mobilalkalmazás tizenkét nyelvű
+  adatvédelmi tájékoztatójára mutat (`public/privacy-policy.html`).
+  A tájékoztató a mobilalkalmazásra vonatkozik, amelynek többeszközös
+  és Firebase-funkciói ebben a webalkalmazásban nincsenek jelen.
+  A szöveget a mobilalkalmazás adatkezelésének változásakor frissíteni
+  és közzététel előtt jogilag ellenőriztetni kell.
 - A vállalás és az ütés egész szám, 0 és az osztott lapok száma között;
   az ütések összegének egyeznie kell az osztott lapok számával. Ez
   szigorúbb egyedi ellenőrzés, mint az Excelben.

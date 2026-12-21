@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { detectLanguage, extraTranslations, isLanguage, keys, languages, translations, translate } from './i18n.ts';
 
 test('minden nyelv minden üzenete azonos helyettesítőket használ', () => {
@@ -16,6 +17,15 @@ test('minden nyelv minden üzenete azonos helyettesítőket használ', () => {
       assert.deepEqual(placeholders(message), placeholders(extraTranslations.hu[index]), `${language}: extra ${index}`);
     });
   }
+});
+
+test('a mobilalkalmazás adatvédelmi tájékoztatója minden támogatott nyelven elérhető', () => {
+  const html = readFileSync(new URL('../public/privacy-policy.html', import.meta.url), 'utf8');
+  for (const language of Object.keys(languages)) {
+    assert.match(html, new RegExp(`<section id="${language}" lang="${language}"`), language);
+    assert.match(html, new RegExp(`href="#${language}"`), language);
+  }
+  assert.match(html, /<section id="ar" lang="ar" dir="rtl">/);
 });
 
 test('a böngésző nyelvi sorrendje és az explicit fordítás működik', () => {
