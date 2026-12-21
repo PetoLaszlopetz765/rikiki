@@ -4,14 +4,16 @@ export type Round = {
 };
 
 export type Game = {
-  version: 2;
+  version: 3;
   players: string[];
+  ruleset: 'excel' | 'custom';
   maxCards: number;
   peakRounds: number;
   rounds: Round[];
   bids: string[];
   tricks: string[];
   reviewing: boolean;
+  phase: 'bids' | 'tricks';
 };
 
 export function schedule(maxCards: number, peakRounds: number): number[] {
@@ -40,10 +42,13 @@ export function ranking(players: string[], rounds: Round[]) {
   }));
 }
 
+export function validEntries(entries: string[], cards: number): boolean {
+  return entries.every((value) => /^\d+$/.test(value) && Number.isSafeInteger(Number(value))
+    && Number(value) <= cards);
+}
+
 export function validateRound(bids: string[], tricks: string[], cards: number): 'errInput' | 'errSum' | null {
-  const valid = (value: string) => /^\d+$/.test(value) && Number.isSafeInteger(Number(value))
-    && Number(value) <= cards;
-  if (!bids.every(valid) || !tricks.every(valid)) {
+  if (!validEntries(bids, cards) || !validEntries(tricks, cards)) {
     return 'errInput';
   }
   if (tricks.reduce((sum, value) => sum + Number(value), 0) !== cards) {
@@ -52,16 +57,18 @@ export function validateRound(bids: string[], tricks: string[], cards: number): 
   return null;
 }
 
-export function createGame(players: string[], maxCards: number, peakRounds: number): Game {
+export function createGame(players: string[], maxCards: number, peakRounds: number, ruleset: Game['ruleset'] = maxCards === 13 ? 'excel' : 'custom'): Game {
   return {
-    version: 2,
+    version: 3,
     players,
+    ruleset,
     maxCards,
     peakRounds,
     rounds: [],
     bids: players.map(() => ''),
     tricks: players.map(() => ''),
     reviewing: false,
+    phase: 'bids',
   };
 }
 
@@ -71,7 +78,7 @@ export function parseSavedGame(raw: string): Game {
   const item = value as Record<string, unknown>;
   const maxCards = item.version === 1 ? 13 : item.maxCards;
   const peakRounds = item.version === 1 ? item.repeat13 : item.peakRounds;
-  if ((item.version !== 1 && item.version !== 2) ||
+  if ((item.version !== 1 && item.version !== 2 && item.version !== 3) ||
       !Array.isArray(item.players) || item.players.length < 1 ||
       !item.players.every((name: unknown) => typeof name === 'string' && name.trim().length > 0) ||
       !Number.isInteger(maxCards) || Number(maxCards) < 1 || Number(maxCards) > 52 ||
@@ -81,15 +88,20 @@ export function parseSavedGame(raw: string): Game {
     throw new Error('Érvénytelen mentés.');
   }
   const players: string[] = item.players;
-  const bids: unknown[] = item.bids;
-  const tricks: unknown[] = item.tricks;
   const cards = schedule(Number(maxCards), Number(peakRounds));
-  const validDraft = (values: unknown[]) => values.length === players.length &&
+  if (item.version === 3 && (
+    (item.ruleset !== 'excel' && item.ruleset !== 'custom') ||
+    (item.ruleset === 'excel' && maxCards !== 13) ||
+    (item.phase !== 'bids' && item.phase !== 'tricks')
+  )) throw new Error('Érvénytelen mentés.');
+  const validDraft = (values: unknown[]): values is string[] => values.length === players.length &&
     values.every((entry) => typeof entry === 'string');
   if (!validDraft(item.bids) || !validDraft(item.tricks) || item.rounds.length > cards.length ||
       (item.reviewing && item.rounds.length === 0) || (!item.reviewing && item.rounds.length === cards.length)) {
     throw new Error('Érvénytelen mentés.');
   }
+  const bids = item.bids;
+  const tricks = item.tricks;
   const rounds: Round[] = item.rounds.map((round: unknown, index: number) => {
     if (typeof round !== 'object' || round === null) throw new Error('Érvénytelen mentés.');
     const r = round as Record<string, unknown>;
@@ -108,8 +120,16 @@ export function parseSavedGame(raw: string): Game {
       throw new Error('Érvénytelen mentés.');
     }
   }
+  const phase = item.version === 3 ? item.phase :
+    item.reviewing || (validEntries(bids, cards[item.rounds.length]) && tricks.some((v) => v !== '')) ? 'tricks' : 'bids';
+  if ((phase === 'tricks' || item.reviewing) &&
+      !validEntries(bids, cards[item.reviewing ? item.rounds.length - 1 : item.rounds.length])) {
+    throw new Error('Érvénytelen mentés.');
+  }
+  if (item.reviewing && phase !== 'tricks') throw new Error('Érvénytelen mentés.');
   return {
-    version: 2, players, maxCards: Number(maxCards), peakRounds: Number(peakRounds), rounds,
-    bids: item.bids, tricks: item.tricks, reviewing: item.reviewing,
+    version: 3, players, ruleset: item.version === 3 && item.ruleset === 'custom' ? 'custom' : maxCards === 13 ? 'excel' : 'custom',
+    maxCards: Number(maxCards), peakRounds: Number(peakRounds), rounds,
+    bids: item.bids, tricks: item.tricks, reviewing: item.reviewing, phase: phase === 'tricks' ? 'tricks' : 'bids',
   };
 }

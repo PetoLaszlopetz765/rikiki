@@ -65,6 +65,14 @@ A GitHub-repó a Vercelre telepített alkalmazás forrása.
 - Aktuális osztás, kezdő játékos, vállalások, ütések, részpontok és
   folyamatos rangsor. Holtversenynél azonos helyezés jár; utána az
   érintett helyek száma kimarad (például 1., 1., 3.).
+- Osztásonként először a vállalásokat kell rögzíteni, majd az ütések
+  megadásával számolhatók ki a pontok. A vállalások szükség esetén
+  javíthatók; a Tab mindkét lépésben játékosonként halad. A köztes
+  állapot és a még be nem fejezett bevitel is mentődik.
+- Az osztás paneljén elérhető az új parti indítása. Megerősítés után
+  a jelenlegi mentés törlődik, az új parti űrlapjára pedig átkerülnek
+  a játékosok és a szabálybeállítások, amelyek indítás előtt módosíthatók.
+  Ez a még el nem indított űrlap frissítéskor nem marad meg.
 - A parti végén kupa és rövid ünneplő animáció emeli ki a győztest;
   első helyen kialakult holtversenyben minden győztest megjelenít.
   A csökkentett mozgás rendszerbeállítás kikapcsolja az animációt.
@@ -91,7 +99,9 @@ A GitHub-repó a Vercelre telepített alkalmazás forrása.
 ### Telepítés és offline használat
 
 Az alkalmazás webalkalmazásként (PWA) telepíthető, nem külön APK vagy
-App Store-alkalmazás. Androidon a támogatott böngésző menüjében keresd a
+App Store-alkalmazás. Az oldalon az **Alkalmazás telepítése** rész mutatja
+a teendőket, és a támogató böngészőkben közvetlen telepítőgombot is kínál.
+Androidon a támogatott böngésző menüjében keresd a
 telepítés vagy a kezdőképernyőhöz adás lehetőségét. iPhone-on Safariban
 a Megosztás menü **Főképernyőhöz adás** lehetősége használható; a menü
 elnevezése és elérhetősége az eszköztől és böngészőtől függ. A telepítést

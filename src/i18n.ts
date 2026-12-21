@@ -21,7 +21,7 @@ export const keys = [
   'languageRead', 'languageWrite', 'offlineReady', 'updateReady', 'updateAction', 'dismiss', 'swError',
 ] as const;
 
-export type MessageKey = typeof keys[number];
+type BaseKey = typeof keys[number];
 type Strings<T extends readonly unknown[]> = { [K in keyof T]: string };
 type Messages = Strings<typeof keys>;
 
@@ -316,6 +316,24 @@ export const translations = {
   ],
 } satisfies Record<Language, Messages>;
 
+export const extraTranslations = {
+  hu: ['Alkalmazás telepítése', 'Telepítsd a kezdőképernyőre vagy az asztalra, és használd offline is.', 'Android: a böngésző menüjében válaszd az Alkalmazás telepítése vagy a Hozzáadás a kezdőképernyőhöz lehetőséget.', 'iPhone és iPad: Safariban koppints a Megosztás, majd a Főképernyőhöz adás lehetőségre.', 'Számítógépen a böngésző címsorában vagy menüjében keresd a telepítés lehetőségét.', 'Telepítés', 'A telepítést nem sikerült elindítani. Használd a böngésző menüjét.', '1. Vállalások megadása', '2. Tényleges ütések megadása', 'Vállalások rögzítése', 'Vállalások javítása', 'Minden vállaláshoz adj meg egy egész számot 0 és {cards} között.'],
+  en: ['Install app', 'Add the app to your home screen or desktop and use it offline.', 'Android: choose Install app or Add to Home screen from the browser menu.', 'iPhone and iPad: in Safari tap Share, then Add to Home Screen.', 'On a computer, look for the install option in the browser address bar or menu.', 'Install', 'Could not start installation. Use the browser menu.', '1. Enter bids', '2. Enter tricks won', 'Confirm bids', 'Edit bids', 'Enter a whole number from 0 to {cards} for every bid.'],
+  de: ['App installieren', 'Füge die App zum Startbildschirm oder Desktop hinzu und nutze sie offline.', 'Android: Wähle im Browsermenü App installieren oder Zum Startbildschirm hinzufügen.', 'iPhone und iPad: Tippe in Safari auf Teilen und dann Zum Home-Bildschirm.', 'Am Computer findest du die Installation in der Adressleiste oder im Browsermenü.', 'Installieren', 'Installation konnte nicht gestartet werden. Verwende das Browsermenü.', '1. Ansagen eingeben', '2. Gewonnene Stiche eingeben', 'Ansagen bestätigen', 'Ansagen bearbeiten', 'Gib für jede Ansage eine ganze Zahl von 0 bis {cards} ein.'],
+  es: ['Instalar aplicación', 'Añade la aplicación a la pantalla de inicio o al escritorio y úsala sin conexión.', 'Android: selecciona Instalar aplicación o Añadir a pantalla de inicio en el menú del navegador.', 'iPhone y iPad: en Safari pulsa Compartir y después Añadir a pantalla de inicio.', 'En el ordenador, busca la instalación en la barra de direcciones o el menú del navegador.', 'Instalar', 'No se pudo iniciar la instalación. Usa el menú del navegador.', '1. Introducir anuncios', '2. Introducir bazas ganadas', 'Confirmar anuncios', 'Editar anuncios', 'Introduce un entero entre 0 y {cards} para cada anuncio.'],
+  fr: ['Installer l’application', 'Ajoutez l’application à l’accueil ou au bureau pour l’utiliser hors ligne.', 'Android : dans le menu du navigateur, choisissez Installer l’application ou Ajouter à l’écran d’accueil.', 'iPhone et iPad : dans Safari, touchez Partager puis Sur l’écran d’accueil.', 'Sur ordinateur, cherchez l’installation dans la barre d’adresse ou le menu du navigateur.', 'Installer', 'Impossible de lancer l’installation. Utilisez le menu du navigateur.', '1. Saisir les annonces', '2. Saisir les plis gagnés', 'Confirmer les annonces', 'Modifier les annonces', 'Saisissez un entier de 0 à {cards} pour chaque annonce.'],
+  pt: ['Instalar aplicativo', 'Adicione o aplicativo à tela inicial ou à área de trabalho e use-o offline.', 'Android: no menu do navegador, escolha Instalar aplicativo ou Adicionar à tela inicial.', 'iPhone e iPad: no Safari toque em Compartilhar e depois em Adicionar à Tela de Início.', 'No computador, procure a instalação na barra de endereço ou no menu do navegador.', 'Instalar', 'Não foi possível iniciar a instalação. Use o menu do navegador.', '1. Informar anúncios', '2. Informar vazas ganhas', 'Confirmar anúncios', 'Editar anúncios', 'Informe um número inteiro de 0 a {cards} para cada anúncio.'],
+  id: ['Pasang aplikasi', 'Tambahkan aplikasi ke layar utama atau desktop dan gunakan secara luring.', 'Android: pilih Instal aplikasi atau Tambahkan ke layar utama di menu browser.', 'iPhone dan iPad: di Safari ketuk Bagikan lalu Tambahkan ke Layar Utama.', 'Di komputer, cari opsi instal di bilah alamat atau menu browser.', 'Pasang', 'Instalasi tidak dapat dimulai. Gunakan menu browser.', '1. Masukkan tawaran', '2. Masukkan trik yang dimenangkan', 'Konfirmasi tawaran', 'Ubah tawaran', 'Masukkan bilangan bulat dari 0 sampai {cards} untuk setiap tawaran.'],
+  ru: ['Установить приложение', 'Добавьте приложение на главный экран или рабочий стол для работы без сети.', 'Android: выберите «Установить приложение» или «Добавить на главный экран» в меню браузера.', 'iPhone и iPad: в Safari нажмите «Поделиться», затем «На экран Домой».', 'На компьютере найдите установку в адресной строке или меню браузера.', 'Установить', 'Не удалось начать установку. Используйте меню браузера.', '1. Укажите заявки', '2. Укажите взятые взятки', 'Подтвердить заявки', 'Изменить заявки', 'Для каждой заявки введите целое число от 0 до {cards}.'],
+  zh: ['安装应用', '将应用添加到主屏幕或桌面，即可离线使用。', 'Android：在浏览器菜单中选择安装应用或添加到主屏幕。', 'iPhone 和 iPad：在 Safari 中点击分享，然后选择添加到主屏幕。', '在电脑上，请在浏览器地址栏或菜单中查找安装选项。', '安装', '无法开始安装，请使用浏览器菜单。', '1. 输入叫牌', '2. 输入实际赢得的墩数', '确认叫牌', '修改叫牌', '每位玩家的叫牌必须是 0 到 {cards} 之间的整数。'],
+  hi: ['ऐप इंस्टॉल करें', 'ऐप को होम स्क्रीन या डेस्कटॉप पर जोड़ें और ऑफ़लाइन उपयोग करें।', 'Android: ब्राउज़र मेनू में ऐप इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें।', 'iPhone और iPad: Safari में शेयर, फिर होम स्क्रीन पर जोड़ें चुनें।', 'कंप्यूटर पर ब्राउज़र के एड्रेस बार या मेनू में इंस्टॉल विकल्प देखें।', 'इंस्टॉल', 'इंस्टॉल शुरू नहीं हो सका। ब्राउज़र मेनू का उपयोग करें।', '1. बोलियाँ दर्ज करें', '2. जीती गई बाजियाँ दर्ज करें', 'बोलियों की पुष्टि करें', 'बोलियाँ बदलें', 'हर बोली के लिए 0 से {cards} तक पूर्ण संख्या दर्ज करें।'],
+  bn: ['অ্যাপ ইনস্টল করুন', 'অ্যাপটি হোম স্ক্রিন বা ডেস্কটপে যোগ করে অফলাইনে ব্যবহার করুন।', 'Android: ব্রাউজারের মেনু থেকে অ্যাপ ইনস্টল বা হোম স্ক্রিনে যোগ করুন বেছে নিন।', 'iPhone ও iPad: Safari-তে শেয়ার চাপুন, তারপর হোম স্ক্রিনে যোগ করুন।', 'কম্পিউটারে ব্রাউজারের ঠিকানা বার বা মেনুতে ইনস্টল বিকল্প খুঁজুন।', 'ইনস্টল', 'ইনস্টল শুরু করা যায়নি। ব্রাউজারের মেনু ব্যবহার করুন।', '১. ডাক লিখুন', '২. জেতা চাল লিখুন', 'ডাক নিশ্চিত করুন', 'ডাক সংশোধন করুন', 'প্রতিটি ডাকে ০ থেকে {cards} পর্যন্ত পূর্ণসংখ্যা লিখুন।'],
+  ar: ['تثبيت التطبيق', 'أضف التطبيق إلى الشاشة الرئيسية أو سطح المكتب لاستخدامه دون اتصال.', 'أندرويد: اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية من قائمة المتصفح.', 'iPhone وiPad: في Safari اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية.', 'على الكمبيوتر، ابحث عن التثبيت في شريط العنوان أو قائمة المتصفح.', 'تثبيت', 'تعذر بدء التثبيت. استخدم قائمة المتصفح.', '١. أدخل الإعلانات', '٢. أدخل اللمّات المكتسبة', 'تأكيد الإعلانات', 'تعديل الإعلانات', 'أدخل عدداً صحيحاً من 0 إلى {cards} لكل إعلان.'],
+} satisfies Record<Language, readonly [string, string, string, string, string, string, string, string, string, string, string, string]>;
+
+const extraKeys = ['installTitle', 'installIntro', 'installAndroid', 'installIos', 'installDesktop', 'installAction', 'installError', 'bidStage', 'trickStage', 'confirmBids', 'editBids', 'errBids'] as const;
+export type MessageKey = BaseKey | typeof extraKeys[number];
+
 export function isLanguage(value: string): value is Language {
   return Object.hasOwn(languages, value);
 }
@@ -329,8 +347,8 @@ export function detectLanguage(preferences: readonly string[]): Language {
 }
 
 export function translate(language: Language, key: MessageKey, values: Record<string, string | number> = {}): string {
-  const index = keys.indexOf(key);
-  const template = translations[language][index];
+  const index = keys.indexOf(key as BaseKey);
+  const template = index >= 0 ? translations[language][index] : extraTranslations[language][extraKeys.indexOf(key as typeof extraKeys[number])];
   return template.replace(/\{(\w+)\}/g, (_, name: string) => {
     if (!Object.hasOwn(values, name)) throw new Error(`Missing translation parameter: ${key}.${name}`);
     return String(values[name]);

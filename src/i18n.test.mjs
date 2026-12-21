@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectLanguage, isLanguage, keys, languages, translations, translate } from './i18n.ts';
+import { detectLanguage, extraTranslations, isLanguage, keys, languages, translations, translate } from './i18n.ts';
 
 test('minden nyelv minden üzenete azonos helyettesítőket használ', () => {
   const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
@@ -9,6 +9,11 @@ test('minden nyelv minden üzenete azonos helyettesítőket használ', () => {
     translations[language].forEach((message, index) => {
       assert.ok(message.trim(), `${language}: ${keys[index]}`);
       assert.deepEqual(placeholders(message), placeholders(translations.hu[index]), `${language}: ${keys[index]}`);
+    });
+    assert.equal(extraTranslations[language].length, extraTranslations.hu.length, language);
+    extraTranslations[language].forEach((message, index) => {
+      assert.ok(message.trim(), `${language}: extra ${index}`);
+      assert.deepEqual(placeholders(message), placeholders(extraTranslations.hu[index]), `${language}: extra ${index}`);
     });
   }
 });

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { createGame, parseSavedGame, ranking, schedule, score, validateRound } from './game';
+import { createGame, parseSavedGame, ranking, schedule, score, validEntries, validateRound } from './game';
 import type { Game } from './game';
 import { detectLanguage, isLanguage, languages, translate } from './i18n';
 import type { Language, MessageKey } from './i18n';
@@ -11,6 +11,7 @@ const THEME_KEY = 'rikiki-theme';
 const LANGUAGE_KEY = 'rikiki-language';
 type Theme = 'system' | 'light' | 'dark';
 type LanguageChoice = Language | 'system';
+type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
 
 function isTheme(value: string): value is Theme {
   return value === 'system' || value === 'light' || value === 'dark';
@@ -71,6 +72,8 @@ function App() {
   const [peakRounds, setPeakRounds] = useState(1);
   const [error, setError] = useState<MessageKey | null>(null);
   const [swError, setSwError] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [installError, setInstallError] = useState(false);
   const celebrationRef = useRef<HTMLElement>(null);
   const shouldShowCelebration = useRef(false);
   const {
@@ -83,6 +86,20 @@ function App() {
     const update = () => setDeviceLanguages(navigator.languages);
     window.addEventListener('languagechange', update);
     return () => window.removeEventListener('languagechange', update);
+  }, []);
+
+  useEffect(() => {
+    const handlePrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const handleInstalled = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', handlePrompt);
+    window.addEventListener('appinstalled', handleInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handlePrompt);
+      window.removeEventListener('appinstalled', handleInstalled);
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -153,6 +170,28 @@ function App() {
     }
   }
 
+  function newGame() {
+    if (!game || !window.confirm(t('confirmNew'))) return;
+    setPlayers([...game.players]);
+    setRuleset(game.ruleset);
+    setMaxCardsInput(String(game.maxCards));
+    setPeakRounds(game.peakRounds);
+    clearSavedGame();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  async function installApp() {
+    if (!installPrompt) return;
+    setInstallPrompt(null);
+    try {
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+      setInstallError(false);
+    } catch {
+      setInstallError(true);
+    }
+  }
+
   function startGame(event: React.FormEvent) {
     event.preventDefault();
     const names = players.map((name) => name.trim());
@@ -170,12 +209,12 @@ function App() {
       setError('errMax');
       return;
     }
-    saveGame(createGame(names, maxCards, peakRounds));
+    saveGame(createGame(names, maxCards, peakRounds, ruleset));
     setError(null);
   }
 
   function updateDraft(kind: 'bids' | 'tricks', index: number, value: string) {
-    if (!game || game.reviewing) return;
+    if (!game || game.reviewing || (kind === 'bids' && game.phase !== 'bids') || (kind === 'tricks' && game.phase !== 'tricks')) return;
     const entries = [...game[kind]];
     entries[index] = value;
     saveGame({ ...game, [kind]: entries });
@@ -187,6 +226,15 @@ function App() {
     if (!game || game.reviewing) return;
     const roundSchedule = schedule(game.maxCards, game.peakRounds);
     const cards = roundSchedule[game.rounds.length];
+    if (game.phase === 'bids') {
+      if (!validEntries(game.bids, cards)) {
+        setError('errBids');
+        return;
+      }
+      saveGame({ ...game, phase: 'tricks' });
+      setError(null);
+      return;
+    }
     const problem = validateRound(game.bids, game.tricks, cards);
     if (problem) {
       setError(problem);
@@ -202,13 +250,13 @@ function App() {
 
   function editLastRound() {
     if (!game || !game.reviewing) return;
-    saveGame({ ...game, rounds: game.rounds.slice(0, -1), reviewing: false });
+    saveGame({ ...game, rounds: game.rounds.slice(0, -1), reviewing: false, phase: 'tricks' });
     setError(null);
   }
 
   function nextRound() {
     if (!game || !game.reviewing) return;
-    saveGame({ ...game, bids: game.players.map(() => ''), tricks: game.players.map(() => ''), reviewing: false });
+    saveGame({ ...game, bids: game.players.map(() => ''), tricks: game.players.map(() => ''), reviewing: false, phase: 'bids' });
   }
 
   function exportCsv() {
@@ -282,6 +330,18 @@ function App() {
           <div className="card-art" aria-hidden="true"><div className="playing-card back-card"><span>♣</span></div><div className="playing-card front-card"><small>A</small><span>♥</span><small>A</small></div><div className="art-sparkle">✳</div></div>
         </section>
 
+        <details className="install-card">
+          <summary>↓ &nbsp; {t('installTitle')}</summary>
+          <div className="install-content">
+            <p>{t('installIntro')}</p>
+            <p>{t('installAndroid')}</p>
+            <p>{t('installIos')}</p>
+            <p>{t('installDesktop')}</p>
+            {installPrompt && <button className="primary-button" type="button" onClick={() => { void installApp(); }}>{t('installAction')}</button>}
+            {installError && <p className="notice warning" role="alert">{t('installError')}</p>}
+          </div>
+        </details>
+
         {themeError && <div className="notice warning" role="alert">{t(themeError)}</div>}
         {languageError && <div className="notice warning" role="alert">{t(languageError)}</div>}
         {storageError && <div className="notice warning" role="alert">{t(storageError)}{blocked && <button className="text-button" type="button" onClick={() => { if (window.confirm(t('confirmDelete'))) clearSavedGame(); }}>{t('deleteSave')}</button>}</div>}
@@ -337,19 +397,24 @@ function App() {
               <div className="progress-track" aria-label={t('progressLabel', { count: game.rounds.length, total: cards.length })}><span style={{ width: `${game.rounds.length / cards.length * 100}%` }} /></div>
               <div className="first-player"><span>✦</span> {t(finished ? 'firstLast' : 'firstCurrent')} <strong><bdi>{game.players[roundIndex % game.players.length]}</bdi></strong></div>
               <form onSubmit={calculate}>
+                {!game.reviewing && <p className="entry-stage" aria-live="polite">{t(game.phase === 'bids' ? 'bidStage' : 'trickStage')}</p>}
                 <div className="score-head"><span>{t('player')}</span><span>{t('bid')}</span><span>{t('tricks')}</span><span>{t('points')}</span></div>
                 <div className="score-list">
                   {game.players.map((name, index) => <div className="score-row" key={index}>
                     <div className="score-player"><span className="avatar">{Array.from(name)[0].toLocaleUpperCase(language)}</span><strong><bdi>{name}</bdi></strong></div>
-                    <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label={`${name}: ${t('bid')}`} value={game.bids[index]} disabled={game.reviewing} placeholder="–" onChange={(event) => updateDraft('bids', index, event.target.value)} />
-                    <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label={`${name}: ${t('tricks')}`} value={game.tricks[index]} disabled={game.reviewing} placeholder="–" onChange={(event) => updateDraft('tricks', index, event.target.value)} />
+                    <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label={`${name}: ${t('bid')}`} value={game.bids[index]} disabled={game.reviewing || game.phase !== 'bids'} placeholder="–" onChange={(event) => updateDraft('bids', index, event.target.value)} />
+                    <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label={`${name}: ${t('tricks')}`} value={game.tricks[index]} disabled={game.reviewing || game.phase !== 'tricks'} placeholder="–" onChange={(event) => updateDraft('tricks', index, event.target.value)} />
                     <span className={`round-points ${currentRound && score(currentRound.bids[index], currentRound.tricks[index]) < 0 ? 'negative' : ''}`}>{currentRound ? `${score(currentRound.bids[index], currentRound.tricks[index]) > 0 ? '+' : ''}${score(currentRound.bids[index], currentRound.tricks[index])}` : '—'}</span>
                   </div>)}
                 </div>
                 {error && <div className="notice error" role="alert">{t(error, { cards: cards[roundIndex] })}</div>}
-                {!game.reviewing ? <button className="primary-button wide" type="submit">{t('calculate')} <span>→</span></button> : <div className="round-actions"><button className="secondary-button" type="button" onClick={editLastRound}>← {t('edit')}</button>{!finished && <button className="primary-button" type="button" onClick={nextRound}>{t('next')} <span>→</span></button>}</div>}
+                {!game.reviewing ? <div className="round-actions">
+                  {game.phase === 'tricks' && <button className="secondary-button" type="button" onClick={() => { saveGame({ ...game, phase: 'bids' }); setError(null); }}>← {t('editBids')}</button>}
+                  <button className="primary-button" type="submit">{t(game.phase === 'bids' ? 'confirmBids' : 'calculate')} <span>→</span></button>
+                </div> : <div className="round-actions"><button className="secondary-button" type="button" onClick={editLastRound}>← {t('edit')}</button>{!finished && <button className="primary-button" type="button" onClick={nextRound}>{t('next')} <span>→</span></button>}</div>}
               </form>
               <div className="round-footer"><span>♧</span> {t('roundFooter')}</div>
+              <button className="secondary-button new-game" type="button" onClick={newGame}>↺ &nbsp; {t('newGameButton')}</button>
             </section>
             <aside className="sidebar">
               <section className="panel leaderboard">
@@ -360,7 +425,6 @@ function App() {
               </section>
               {game.rounds.length > 0 && <details className="panel history"><summary>{t('history')} <span>＋</span></summary><div className="history-content">{game.rounds.map((round, index) => <div className="history-round" key={index}><strong>{t('historyRow', { round: index + 1, cards: cards[index] })}</strong>{game.players.map((name, playerIndex) => <p key={playerIndex}><span><bdi>{name}</bdi>: {round.bids[playerIndex]} / {round.tricks[playerIndex]}</span><b>{score(round.bids[playerIndex], round.tricks[playerIndex])} {t('points')}</b></p>)}</div>)}</div><button type="button" className="text-button" onClick={exportCsv}>{t('download')} ↓</button></details>}
               <Rules language={language} />
-              <button className="new-game" type="button" onClick={() => { if (window.confirm(t('confirmNew'))) clearSavedGame(); }}>↺ &nbsp; {t('newGameButton')}</button>
             </aside>
           </div>
         )}

@@ -168,7 +168,12 @@ select { padding: 10px 30px 10px 12px; border: 1px solid #e3e9e1; border-radius:
 .history-round p { display: flex; justify-content: space-between; gap: 10px; color: #899b8c; margin: 7px 0; }
 .history-round p b { color: #65816d; white-space: nowrap; }
 .text-button { background: none; border: 0; padding: 6px 0; color: #46795b; font-size: 12px; font-weight: 700; text-decoration: underline; }
-.new-game { background: transparent; border: 0; color: #9bac9d; font-size: 11px; padding: 8px; }
+.new-game { margin-top: 20px; }
+.entry-stage { font-weight: 700; font-size: 13px; color: #315c45; margin: 22px 0 0; }
+.install-card { margin-bottom: 20px; border: 1px solid #cddfce; border-radius: 12px; background: #e7efe4; color: #315c45; }
+.install-card summary { cursor: pointer; padding: 16px 20px; font-size: 14px; font-weight: 700; }
+.install-content { padding: 0 20px 18px; font-size: 13px; line-height: 1.6; }
+.install-content p { margin: 8px 0; }
 .notice { border-radius: 8px; padding: 12px 14px; font-size: 12px; line-height: 1.5; margin: 16px 0; }
 .notice.error { background: #faeeeb; color: #a55343; }
 .notice.warning, .small-warning { background: #fbf4e3; color: #927541; }
@@ -274,6 +279,8 @@ footer b span { color: #c89467; }
 :root[data-theme='dark'] .small-warning { background: #4b3b20; color: #fbe0ad; }
 :root[data-theme='dark'] .notice.warning .text-button { color: #fbe0ad; }
 :root[data-theme='dark'] .pwa-notice { background: #293f31; color: #d2e6d3; }
+:root[data-theme='dark'] .install-card { background: #293f31; border-color: #48604f; color: #d2e6d3; }
+:root[data-theme='dark'] .entry-stage { color: #d2e6d3; }
 
 [dir='rtl'] select { padding: 10px 12px 10px 30px; }
 [dir='rtl'] .rank-score { text-align: left; }
