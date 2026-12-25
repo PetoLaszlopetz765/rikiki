@@ -182,3 +182,7 @@ figyelmeztet, de nem tiltja a játékot. A régi mentések automatikusan
 - Korábbi osztások módosítása és `.xlsx` export.
 - Esetleges további háziszabályok, játékosszám és pakliméret szerinti
   osztássorozat.
+
+## Mobilalkalmazás
+
+A Rikiki Android-alkalmazásként is elkészült (Capacitor alapon, online és Wi-Fi csatlakozással), és a PetzDroid fejlesztői fiókban zárt tesztben fut a Play Store-megjelenés előtt. A webes változat továbbra is ebből a repóból épül.
